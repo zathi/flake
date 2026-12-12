@@ -23,7 +23,7 @@
 
     # `ssh desktop` e `ssh laptop`: pelo tailscale, na mesma rede ou fora
     settings.desktop = {
-      HostName = "oase"; # nome no tailscale (MagicDNS) = hostname
+      HostName = "pole"; # nome no tailscale (MagicDNS) = hostname
       User = "mad";
     };
     settings.laptop = {
