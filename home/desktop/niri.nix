@@ -42,48 +42,8 @@ let
       "Mod+Ctrl+${toString n}".move-column-to-workspace = n; # move a coluna para o workspace N
     }) (lib.range 1 9)
   );
-
-  # janela nova sozinha no workspace abre com 100% da largura (o niri não tem regra para isso)
-  singleWindow = pkgs.writeShellScript "niri-single-window" ''
-    niri=${lib.getExe pkgs.niri}
-    jq=${lib.getExe pkgs.jq}
-    declare -A seen # janelas já vistas: o evento também chega quando o título muda
-    $niri msg --json event-stream | while read -r ev; do
-      case "$ev" in
-        '{"WindowsChanged"'*)
-          seen=()
-          for id in $($jq -r '.WindowsChanged.windows[].id' <<<"$ev"); do seen[$id]=1; done
-          ;;
-        '{"WindowClosed"'*)
-          unset "seen[$($jq -r '.WindowClosed.id' <<<"$ev")]"
-          ;;
-        '{"WindowOpenedOrChanged"'*)
-          read -r id ws floating < <($jq -r '.WindowOpenedOrChanged.window | "\(.id) \(.workspace_id) \(.is_floating)"' <<<"$ev")
-          [[ -n ''${seen[$id]} ]] && continue
-          seen[$id]=1
-          [[ $floating == true || $ws == null ]] && continue
-          count=$($niri msg --json windows | $jq --argjson ws "$ws" '[.[] | select(.workspace_id == $ws and (.is_floating | not))] | length')
-          [[ $count == 1 ]] && $niri msg action set-window-width --id "$id" "100%"
-          ;;
-      esac
-    done
-  '';
 in
 {
-  systemd.user.services.niri-single-window = {
-    Unit = {
-      Description = "Janela sozinha no workspace abre com 100% da largura";
-      PartOf = [ "graphical-session.target" ];
-      After = [ "graphical-session.target" ];
-    };
-    Service = {
-      ExecStart = "${singleWindow}";
-      Restart = "on-failure";
-      RestartSec = 2;
-    };
-    Install.WantedBy = [ "graphical-session.target" ];
-  };
-
   wayland.windowManager.niri = {
     enable = true;
 
