@@ -88,8 +88,7 @@ in
       layout = {
         gaps = 5; # espaço entre as janelas e até a borda da tela (px)
         background-color = "transparent"; # workspaces mostram o wallpaper do backdrop
-        center-focused-column = "on-overflow"; # centraliza a coluna focada só se ela não couber
-        always-center-single-column = { }; # janela sozinha fica no centro
+        always-center-single-column = { }; # janela sozinha no workspace abre no centro
         preset-column-widths._children = [
           # larguras do switch-preset-column-width
           { proportion = 0.5; }
@@ -195,7 +194,7 @@ in
         }
         {
           window-rule = {
-            # jogos ligam o vrr no monitor de 144 Hz
+            # jogos abrem no monitor de 144 Hz e ligam o vrr nele
             _children = [
               { match._props.app-id = "^steam_app_"; }
               { match._props.app-id = "^gamescope$"; }
@@ -203,6 +202,7 @@ in
               { match._props.app-id = "^Minecraft"; }
             ];
             variable-refresh-rate = true;
+            open-on-output = "DP-3"; # LG UltraGear; no notebook não existe e o niri ignora
           };
         }
         {

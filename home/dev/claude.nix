@@ -63,6 +63,7 @@ let
         openssh
         pango
         pipewire
+        libpulseaudio # microfone: o electron grava pelo pulse (pipewire-pulse); sem ela cai no alsa e não acha nada
         socat
         systemd # libudev
         vulkan-loader
