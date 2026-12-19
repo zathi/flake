@@ -99,7 +99,9 @@ in
         default-column-width.proportion = 0.5; # janela nova ocupa metade da tela
 
         focus-ring = {
-          width = 1; # contorno na janela focada (cor padrão do niri)
+          width = 1;
+          active-color = "#00000000"; # transparente: o anel some sem perder a config
+          inactive-color = "#00000000";
         };
         border.off = { };
 
@@ -218,29 +220,23 @@ in
             match._props.is-active = true;
             shadow = {
               on = { };
-              softness = 45;
-              spread = 8;
+              softness = 55;
+              spread = 12;
               offset._props = {
                 x = 0;
-                y = 10;
+                y = 14;
               };
-              color = "#000000cc";
+              color = "#000000ff"; # antes cc (80%)
             };
           };
         }
         {
           window-rule = {
-            # janelas sem foco ficam planas (sem sombra)
+            # janelas sem foco ficam planas (sem sombra) e 80% opacas
             match._props.is-active = false;
             shadow.off = { };
-          };
-        }
-        {
-          window-rule = {
-            match._props.app-id = "^com\\.mitchellh\\.ghostty$";
-            opacity = 0.9; # só o terminal fica transparente (com ou sem foco); o resto é sólido
-            draw-border-with-background = false; # o anel de foco não pinta por trás (mudava a transparência ao focar)
-            shadow.draw-behind-window = false; # a sombra da janela ativa também não
+            opacity = 0.95;
+            draw-border-with-background = false; # nada pinta por trás da janela translúcida
           };
         }
         {

@@ -29,6 +29,8 @@ in
       custom-shader = "shaders/lantern-cursor-linux.glsl";
       custom-shader-animation = true;
 
+      background = "#0d0102"; # preto com um toque de vinho
+
       font-family = "GeistMono Nerd Font";
       cursor-style = "block";
       cursor-style-blink = false;
