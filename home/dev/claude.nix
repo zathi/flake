@@ -23,6 +23,21 @@ let
     dontStrip = true;
   };
 
+  # no FHS (bubblewrap) o root vira `nobody`, e o ssh recusa o ~/.ssh/config do store ("Bad owner"); com -F ele não checa o dono
+  ssh-fhs = pkgs.symlinkJoin {
+    name = "openssh-fhs";
+    paths = [ pkgs.openssh ];
+    postBuild = ''
+      rm $out/bin/ssh
+      cat > $out/bin/ssh <<'EOF'
+      #!${pkgs.runtimeShell}
+      [ -e "$HOME/.ssh/config" ] && exec ${pkgs.openssh}/bin/ssh -F "$HOME/.ssh/config" "$@"
+      exec ${pkgs.openssh}/bin/ssh "$@"
+      EOF
+      chmod +x $out/bin/ssh
+    '';
+  };
+
   # roda dentro de um FHS (como no Debian): o app e o Claude Code que ele baixa esperam /usr/lib
   claude-desktop = pkgs.buildFHSEnv {
     pname = "claude-desktop";
@@ -60,7 +75,7 @@ let
         libxtst
         nspr
         nss
-        openssh
+        ssh-fhs # ssh e git dentro do app (sessões e terminal do Claude)
         pango
         pipewire
         libpulseaudio # microfone: o electron grava pelo pulse (pipewire-pulse); sem ela cai no alsa e não acha nada

@@ -74,6 +74,7 @@ in
 
       overview = {
         zoom = 0.6; # tamanho dos workspaces na visão geral
+        backdrop-color = "#050506"; # fundo da visão geral (livery)
         workspace-shadow = {
           softness = 60;
           spread = 12;
@@ -128,7 +129,13 @@ in
           position = "right";
           gaps-between-tabs = 4;
           corner-radius = 16;
+          # cores do livery dark (themes/niri/livery-dark.kdl do input livery-theme)
+          active-color = "#A86BFF";
+          inactive-color = "#2A2B2F";
+          urgent-color = "#F2462E";
         };
+
+        insert-hint.color = "#A86BFF80"; # onde a janela arrastada vai entrar (livery)
       };
 
       gestures = {

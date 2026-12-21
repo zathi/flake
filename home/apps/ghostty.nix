@@ -8,6 +8,7 @@ let
 in
 {
   xdg.configFile."ghostty/shaders/lantern-cursor-linux.glsl".source = lanternCursor;
+  xdg.configFile."xdg-terminals.list".text = "com.mitchellh.ghostty.desktop\n"; # terminal do xdg-terminal-exec ("abrir terminal aqui" no luciole); sem isso podia cair no kitty
 
   xdg.desktopEntries = {
     # o kitty continua instalado só para a tela de login (sysc-greet): some do launcher
@@ -28,8 +29,6 @@ in
     settings = {
       custom-shader = "shaders/lantern-cursor-linux.glsl";
       custom-shader-animation = true;
-
-      background = "#0d0102"; # preto com um toque de vinho
 
       font-family = "GeistMono Nerd Font";
       cursor-style = "block";

@@ -33,10 +33,13 @@
     tuimessenger.url = "github:whyyor/tuimessenger"; # WhatsApp, Telegram, Slack, Signal... in the terminal
 
     pulsar = {
-      # git, not github: the GitHub API rate-limits this IP and `nix flake update` then keeps an old commit
-      url = "git+https://github.com/mathiasdavilaa/pulsar"; # my shell (quickshell)
+      # ref=main: only committed work, the clone has uncommitted changes
+      url = "git+file:///home/mad/Projects/discontinued/shell-antiga?ref=main"; # my shell (quickshell); local clone only, its GitHub repo is gone
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # tarball, not git: the repo uses sha256 object ids, which the nix git fetcher cannot read (and it skips the rate-limited API)
+    livery-theme.url = "https://github.com/zathi/livery-theme/archive/refs/heads/main.tar.gz"; # Livery theme for every app (home/desktop/theme.nix)
   };
 
   outputs =

@@ -79,7 +79,7 @@ let
 
   # marca da Livery (livery-mark.svg) em PNG, que é o que o protocolo do kitty aceita
   liveryMark = pkgs.runCommand "livery-mark.png" { nativeBuildInputs = [ pkgs.librsvg ]; } ''
-    rsvg-convert -w 512 -h 512 ${./livery-mark.svg} -o $out
+    rsvg-convert -w 512 -h 512 ${../../assets/livery-mark.svg} -o $out
   '';
 
   # `fastfetch` que pergunta ao terminal o tamanho da célula em pixels e calcula a largura da

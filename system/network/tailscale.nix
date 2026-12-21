@@ -6,5 +6,5 @@
     openFirewall = true; # porta UDP do tailscale, para conexão direta em vez de relay
   };
 
-  services.resolved.enable = true; # tailscale e networkmanager registram o dns aqui: os nomes do tailscale (oase, nixos) continuam resolvendo ao trocar de rede
+  services.resolved.enable = true; # tailscale e networkmanager registram o dns aqui: os nomes do tailscale (pole, nixos) continuam resolvendo ao trocar de rede
 }

@@ -5,6 +5,8 @@
     ./nvidia.nix
     ./usb.nix
     ./steam.nix
+    ./wheel.nix
+    ./hyperline.nix
   ];
 
   networking.hostName = "pole";

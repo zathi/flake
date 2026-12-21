@@ -12,18 +12,16 @@ in
 {
   programs.steam = {
     enable = true; # no sistema: precisa de libs 32-bit e regras de controle
+    package = pkgs.steamWithMillennium; # steam com o millennium: temas e plugins instalados pela loja dele dentro da steam (steambrew.app)
     extraCompatPackages = [ pkgs.proton-ge-bin ]; # proton-ge: mais jogos funcionando e correções extras
     extraPackages = [ pkgs.mangohud ]; # `mangohud %command%`: fps e uso de cpu/gpu na tela
-  };
-
-  programs.gamescope = {
-    enable = true; # `gamescope -f -- %command%`: roda o jogo isolado, com menos atraso
-    capSysNice = true;
   };
 
   environment.systemPackages = [ pkgs.deadlock-mod-manager-cef ]; # mods do Deadlock (versão cef, a recomendada pelo projeto)
 
   home-manager.users.${username} = {
+    livery.steam.enable = true; # tema livery no millennium (home/desktop/theme.nix): escolha "livery" e a variante nas configurações dele
+
     # a steam processa os shaders vulkan (fossilize) com poucos núcleos por padrão: usa os 12 threads da cpu do desktop
     home.file.".local/share/Steam/steam_dev.cfg".text = ''
       unShaderBackgroundProcessingThreads 12

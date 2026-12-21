@@ -21,6 +21,7 @@
         (inputs.import-tree ./shell) # fish e prompt
         (inputs.import-tree ./cli) # ferramentas de terminal
         (inputs.import-tree ./dev) # linguagens e toolchains
+        (inputs.import-tree ./games) # jogos e launchers
       ];
 
       home = {

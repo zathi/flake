@@ -78,6 +78,18 @@
         "type": "github"
       }
     },
+    "livery-theme": {
+      "locked": {
+        "lastModified": 1797871383,
+        "narHash": "sha256-5zRyp1C4+jwMTTvYXKJSadI68XT8gowxKfXt6CJLujA=",
+        "type": "tarball",
+        "url": "https://github.com/zathi/livery-theme/archive/refs/heads/main.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://github.com/zathi/livery-theme/archive/refs/heads/main.tar.gz"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -210,21 +222,23 @@
       "locked": {
         "lastModified": 1796769584,
         "narHash": "sha256-P7ple6i4Xb/v8GJMGaw1vzqRMkgumcG+4t7HK1YPGFY=",
-        "ref": "refs/heads/main",
+        "ref": "main",
         "rev": "2ec6efa1cf2153aec9f3001ce1af063758d827cb",
         "revCount": 40,
         "type": "git",
-        "url": "https://github.com/mathiasdavilaa/pulsar"
+        "url": "file:///home/mad/Projects/discontinued/shell-antiga"
       },
       "original": {
+        "ref": "main",
         "type": "git",
-        "url": "https://github.com/mathiasdavilaa/pulsar"
+        "url": "file:///home/mad/Projects/discontinued/shell-antiga"
       }
     },
     "root": {
       "inputs": {
         "home-manager": "home-manager",
         "import-tree": "import-tree",
+        "livery-theme": "livery-theme",
         "nix-flatpak": "nix-flatpak",
         "nixcord": "nixcord",
         "nixpkgs": "nixpkgs",

@@ -1,22 +1,23 @@
 # flake
 
-My NixOS config for my desktop (`oase`) and laptop (`nixos`), sharing one setup built on niri, home-manager and import-tree.
+My NixOS config for my desktop (`pole`) and laptop (`nixos`), sharing one setup built on niri, home-manager and import-tree.
 
 Still putting it together, so it changes a lot.
 
 ## Layout
 
 ```
-hosts/      per-machine stuff (desktop: nvidia, games ssd, steam; laptop)
-system/     NixOS: boot, user, locale, network (ssh, tailscale), nix, hardware (disks), niri, login, pulsar, flatpak
+hosts/      per-machine stuff (desktop: nvidia, games ssd, steam + millennium, g29 wheel; laptop)
+system/     NixOS: boot, user, locale, network (ssh, tailscale, tcp), nix, hardware (disks), niri, login, pulsar, luciole (file manager), flatpak, games (gamemode, gamescope, sober flatpak)
 home/       home-manager
   desktop/     niri, gtk, fonts and cursor
-  essentials/  the basics: media viewers, file managers, archives, automounting usb drives
+  essentials/  the basics: media viewers, archives, automounting usb drives
   apps/        GUI apps (zen, zed, ghostty, vesktop, ...)
   shell/       fish and starship
-  cli/         git, ssh, yazi and terminal packages
+  cli/         git, ssh, vms (vm-curator) and terminal packages
   dev/         rust, claude code, opencode
-assets/     non-nix files (vesktop system24 theme)
+  games/       bottles, sober (roblox), prism launcher (minecraft)
+assets/     non-nix files (livery mark for fastfetch)
 ```
 
 Any `.nix` file dropped into those folders gets picked up by import-tree.
@@ -26,7 +27,7 @@ Files starting with `_` are skipped, they're meant to be imported by another fil
 
 | Machine | Folder | Config name (= hostname) |
 |---|---|---|
-| desktop | `hosts/desktop` | `oase` |
+| desktop | `hosts/desktop` | `pole` |
 | laptop | `hosts/laptop` | `nixos` |
 
 The config name, not the folder, is what goes after `#`. It must match the machine's
@@ -36,8 +37,8 @@ The user (`mad`) is set in `hosts/default.nix`.
 ## Usage
 
 ```sh
-git clone https://github.com/mathiasdavilaa/flake.git ~/flake
-sudo nixos-rebuild switch --flake ~/flake#oase
+git clone https://github.com/zathi/flake.git ~/flake
+sudo nixos-rebuild switch --flake ~/flake#pole
 ```
 
 Swap `hosts/desktop/hardware-configuration.nix` for your own first.
@@ -63,14 +64,18 @@ Only the last 5 generations are kept: older ones are dropped on every switch, an
 
 ## Desktop shell
 
-[Pulsar](https://github.com/mathiasdavilaa/pulsar), my own Quickshell shell, comes in as the `pulsar` flake input
-and starts with the niri session. It's the launcher (`Mod+Space`), wallpaper picker,
-notifications and polkit agent. After pushing changes to it: `nix flake update pulsar`.
+Pulsar, my own Quickshell shell, comes in as the `pulsar` flake input (a local clone in
+`~/Projects/discontinued/shell-antiga`, since its GitHub repo is gone) and starts with the niri session.
+It's the launcher (`Mod+Space`), wallpaper picker, notifications and polkit agent.
+After committing changes in the clone: `nix flake update pulsar`.
 
 ## Theme
 
-Apps use their own default colors: this flake doesn't include the wallpaper colors Pulsar generates with
-[matugen](https://github.com/InioX/matugen). fish and starship use the terminal's colors by name, so they follow Ghostty.
+Everything follows [Livery](https://github.com/zathi/livery-theme) through its home-manager module, set up in
+`home/desktop/theme.nix`: GTK 3/4 and libadwaita, Qt (through the GTK colors), Ghostty, Luciole, Zed, Vesktop, btop, fzf and Steam (Millennium, desktop only).
+Change `livery.variant` in that file (dark, light, high-contrast, night, oled) to switch all of them at once.
+niri takes the Livery dark colors in `home/desktop/niri.nix`. fish and starship use the terminal's colors by name, so they follow Ghostty.
+Icons are Adwaita (Livery has no icon theme). The wallpaper colors Pulsar generates with [matugen](https://github.com/InioX/matugen) are not used.
 
 ## Remote access
 

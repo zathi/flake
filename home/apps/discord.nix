@@ -21,10 +21,6 @@
 
     config = {
       useQuickCss = true;
-      themes."system24.theme" = ../../assets/system24.theme.css; # tema TUI (github.com/refact0r/system24)
-      enabledThemes = [
-        "system24.theme.css"
-      ];
       autoUpdate = false; # quem atualiza é o Nix
       autoUpdateNotification = false;
 

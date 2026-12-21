@@ -1,9 +1,6 @@
 { pkgs, ... }:
 {
   home.packages = with pkgs; [
-    nautilus # gerenciadores de arquivos
-    kdePackages.dolphin
-    kdePackages.dolphin-plugins
     zip
     unzip
     unrar
@@ -19,4 +16,5 @@
   };
 
   xdg.mimeApps.enable = true; # apps padrão: o home-manager gera o mimeapps.list, cada módulo adiciona os seus
+  xdg.mimeApps.defaultApplications."inode/directory" = [ "dev.noctalia.luciole.desktop" ]; # pastas abrem no luciole (system/desktop/luciole.nix)
 }

@@ -8,5 +8,6 @@
     (inputs.import-tree ./programs)
     (inputs.import-tree ./desktop)
     (inputs.import-tree ./hardware)
+    (inputs.import-tree ./games)
   ];
 }
