@@ -4,8 +4,8 @@
 
     settings = {
       user = {
-        name = "mathiasaug";
-        email = "264722336+zathi@users.noreply.github.com"; # noreply do GitHub: não expõe o e-mail real
+        name = "zathi";
+        email = "zathi@pm.me";
       };
 
       init.defaultBranch = "main";

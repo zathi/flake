@@ -27,11 +27,7 @@
     enableFishIntegration = false; # sem os atalhos do fzf no fish (ctrl+r, ctrl+t, alt+c)
   };
 
-  gtk.iconTheme = {
-    # o livery não traz ícones: adwaita é neutro e é o que o luciole espera (sem tema nenhum, ele fica sem ícones)
-    name = "Adwaita";
-    package = pkgs.adwaita-icon-theme;
-  };
+  # ícones: o livery.icons (ligado pelo livery.enable) instala o tema livery e herda o adwaita no que faltar
 
   qt = {
     enable = true;

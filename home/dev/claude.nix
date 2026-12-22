@@ -84,7 +84,7 @@ let
         vulkan-loader
         xdg-utils
       ];
-    runScript = "/usr/lib/claude-desktop/claude-desktop --password-store=gnome-libsecret"; # no niri o Electron não detecta o keyring e cai no basic_text (pede aprovação a cada abertura)
+    runScript = "/usr/lib/claude-desktop/claude-desktop --password-store=gnome-libsecret --disable-accelerated-2d-canvas"; # canvas 2D pela GPU sai preto com NVIDIA no Wayland (a onda do ditado por voz); no niri o Electron não detecta o keyring e cai no basic_text (pede aprovação a cada abertura)
     extraInstallCommands = ''
       mkdir -p $out/share
       cp -r ${app}/share/applications ${app}/share/icons ${app}/share/pixmaps $out/share/

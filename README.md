@@ -12,11 +12,11 @@ system/     NixOS: boot, user, locale, network (ssh, tailscale, tcp), nix, hardw
 home/       home-manager
   desktop/     niri, gtk, fonts and cursor
   essentials/  the basics: media viewers, archives, automounting usb drives
-  apps/        GUI apps (zen, zed, ghostty, vesktop, ...)
+  apps/        GUI apps (zen, zed, ghostty, vesktop, sandboxed wine for .exe, ...)
   shell/       fish and starship
   cli/         git, ssh, vms (vm-curator) and terminal packages
   dev/         rust, claude code, opencode
-  games/       bottles, sober (roblox), prism launcher (minecraft)
+  games/       sober (roblox), prism launcher (minecraft)
 assets/     non-nix files (livery mark for fastfetch)
 ```
 

@@ -80,8 +80,8 @@
     },
     "livery-theme": {
       "locked": {
-        "lastModified": 1797871383,
-        "narHash": "sha256-5zRyp1C4+jwMTTvYXKJSadI68XT8gowxKfXt6CJLujA=",
+        "lastModified": 1797875527,
+        "narHash": "sha256-YHscmPFpLEbSgs2cxcMotjvYk4TjIRDNBAoffp/nPqY=",
         "type": "tarball",
         "url": "https://github.com/zathi/livery-theme/archive/refs/heads/main.tar.gz"
       },
