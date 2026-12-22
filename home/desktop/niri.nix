@@ -8,15 +8,14 @@
   ...
 }:
 let
-  pulsar = lib.getExe osConfig.programs.pulsar.package; # cli da shell (system/desktop/pulsar.nix)
-
-  call =
+  # ipc da shell (system/desktop/pole.nix): pole call <alvo> <ação>
+  pole =
     args:
     [
-      pulsar
+      (lib.getExe osConfig.programs.pole.package)
       "call"
     ]
-    ++ args; # ipc da shell (só o launcher)
+    ++ args;
 
   wpctl = "${osConfig.services.pipewire.wireplumber.package}/bin/wpctl"; # volume e microfone (pipewire)
   playerctl = lib.getExe pkgs.playerctl; # play/pause/próxima (mpris)
@@ -207,8 +206,8 @@ in
         # Regras de janela do hakuspace + a regra de VRR dos jogos
         {
           layer-rule = {
-            # wallpaper do quickshell também aparece no fundo da visão geral
-            match._props.namespace = "^shell-wallpaper$";
+            # wallpaper da shell também aparece no fundo da visão geral (pole-wallpaper; shell-wallpaper era o nome antigo)
+            match._props.namespace = "^(pole|shell)-wallpaper$";
             place-within-backdrop = true;
           };
         }
@@ -253,7 +252,7 @@ in
             # janelas sem foco ficam planas (sem sombra) e 80% opacas
             match._props.is-active = false;
             shadow.off = { };
-            opacity = 0.94;
+            opacity = 0.92;
             draw-border-with-background = false; # nada pinta por trás da janela translúcida
           };
         }
@@ -335,8 +334,11 @@ in
           spawn = "ghostty";
         };
         "Mod+Space" = {
-          _props.hotkey-overlay-title = "Run an Application: Pulsar launcher";
-          spawn = call [ "launcher" ];
+          _props.hotkey-overlay-title = "Run an Application: Pole launcher";
+          spawn = pole [
+            "launcher"
+            "toggle"
+          ];
         };
         "Super+Alt+S" = {
           # leitor de tela (liga/desliga)

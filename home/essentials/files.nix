@@ -11,7 +11,7 @@
   services.udiskie = {
     enable = true;
     automount = true;
-    notify = true; # avisa ao montar/desmontar (notificação da pulsar)
+    notify = true; # avisa ao montar/desmontar (notificação da pole)
     tray = "never"; # sem ícone na bandeja
   };
 

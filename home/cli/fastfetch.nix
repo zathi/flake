@@ -29,8 +29,8 @@ let
       age=$(( ($(date +%s) - $(stat -c %W /nix)) / 86400 ))
       gen=$(readlink /nix/var/nix/profiles/system); gen=''${gen#system-}; gen=''${gen%-link}
       shell=""
-      if systemctl --user is-active -q pulsar 2>/dev/null; then
-        shell="custom_Shell=Pulsar ($(quickshell --version | awk 'NR==1{print $1" "$2}'))"
+      if systemctl --user is-active -q pole 2>/dev/null; then
+        shell="custom_Shell=Pole ($(quickshell --version | awk 'NR==1{print $1" "$2}'))"
       fi
       # SSDs além do /: um disk= por dispositivo montado (sem o /boot)
       root=$(awk '$2 == "/" { print $1 }' /proc/mounts)

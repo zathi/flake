@@ -32,9 +32,9 @@
 
     tuimessenger.url = "github:whyyor/tuimessenger"; # WhatsApp, Telegram, Slack, Signal... in the terminal
 
-    pulsar = {
-      # ref=main: only committed work, the clone has uncommitted changes
-      url = "git+file:///home/mad/Projects/discontinued/shell-antiga?ref=main"; # my shell (quickshell); local clone only, its GitHub repo is gone
+    pole = {
+      # my desktop shell for niri (quickshell); a tarball because the repo uses SHA-256 git objects, which Nix can't read through git or github:
+      url = "https://github.com/zathi/pole/archive/refs/heads/main.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

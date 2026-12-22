@@ -8,7 +8,7 @@ Still putting it together, so it changes a lot.
 
 ```
 hosts/      per-machine stuff (desktop: nvidia, games ssd, steam + millennium, g29 wheel; laptop)
-system/     NixOS: boot, user, locale, network (ssh, tailscale, tcp), nix, hardware (disks), niri, login, pulsar, luciole (file manager), flatpak, games (gamemode, gamescope, sober flatpak)
+system/     NixOS: boot, user, locale, network (ssh, tailscale, tcp), nix, hardware (disks), niri, login, pole, luciole (file manager), flatpak, games (gamemode, gamescope, sober flatpak)
 home/       home-manager
   desktop/     niri, gtk, fonts and cursor
   essentials/  the basics: media viewers, archives, automounting usb drives
@@ -64,10 +64,9 @@ Only the last 5 generations are kept: older ones are dropped on every switch, an
 
 ## Desktop shell
 
-Pulsar, my own Quickshell shell, comes in as the `pulsar` flake input (a local clone in
-`~/Projects/discontinued/shell-antiga`, since its GitHub repo is gone) and starts with the niri session.
-It's the launcher (`Mod+Space`), wallpaper picker, notifications and polkit agent.
-After committing changes in the clone: `nix flake update pulsar`.
+[Pole](https://github.com/zathi/pole), my own Quickshell shell for niri, comes in as the `pole` flake input
+(the tarball of its `main` branch) and starts with the niri session. It replaced Pulsar.
+It's the launcher (`Mod+Space`), wallpaper and notifications. After pushing to Pole: `nix flake update pole`.
 
 ## Theme
 
@@ -75,7 +74,7 @@ Everything follows [Livery](https://github.com/zathi/livery-theme) through its h
 `home/desktop/theme.nix`: GTK 3/4 and libadwaita, Qt (through the GTK colors), Ghostty, Luciole, Zed, Vesktop, btop, fzf and Steam (Millennium, desktop only).
 Change `livery.variant` in that file (dark, light, high-contrast, night, oled) to switch all of them at once.
 niri takes the Livery dark colors in `home/desktop/niri.nix`. fish and starship use the terminal's colors by name, so they follow Ghostty.
-Icons are Adwaita (Livery has no icon theme). The wallpaper colors Pulsar generates with [matugen](https://github.com/InioX/matugen) are not used.
+Icons are Adwaita (Livery has no icon theme).
 
 ## Remote access
 

@@ -1,59 +1,52 @@
+let
+  # pílula: cinza neutro do livery com texto claro e pontas arredondadas (Nerd Font)
+  pill = text: "[](bright-black)[ ${text} ](bg:bright-black fg:bright-white)[](bright-black)";
+in
 {
   programs.starship = {
-    enable = true; # estilos usam nomes ANSI ("blue"...): seguem as cores do terminal
+    enable = true; # estilos usam nomes ANSI ("bright-black"...): seguem as cores do terminal
     settings = {
       add_newline = true; # linha em branco antes do prompt
 
-      format = "($username$hostname )$directory$git_branch$git_status$nix_shell$line_break$status$character"; # só estes módulos, nesta ordem
+      # linha 1: pílulas (tempo, pasta, git, nix); linha 2: ● ▸
+      format = "($username$hostname )($cmd_duration )$directory( $git_branch)( $nix_shell)$line_break$character";
 
       username = {
         # só aparece em SSH ou como root
-        format = "[$user]($style)";
-        style_user = "bold yellow";
-        style_root = "bold red";
+        format = pill "$user";
       };
       hostname = {
         ssh_only = true;
-        format = "[@$hostname]($style)";
-        style = "bold yellow";
+        format = pill "@$hostname";
+      };
+
+      cmd_duration = {
+        min_time = 5000; # só aparece se o comando levou mais de 5 s
+        format = pill "◑ $duration";
       };
 
       directory = {
-        style = "bold cyan";
+        format = pill " → $path$read_only";
+        home_symbol = "⌂";
+        read_only = " ";
         truncation_length = 3; # mostra no máximo 3 pastas
         truncate_to_repo = false; # não corta na raiz do repositório git
       };
 
       git_branch = {
-        symbol = " ";
-        format = "[$symbol$branch]($style) ";
-        style = "bold purple";
-      };
-      git_status = {
-        format = "([$all_status$ahead_behind]($style) )";
-        style = "bold red";
+        format = pill " $branch";
       };
 
       nix_shell = {
         # dentro de nix develop / nix-shell
-        symbol = "❄ ";
-        format = "[$symbol$state]($style) ";
-        style = "bold blue";
+        format = pill "❄ $state";
         impure_msg = "nix";
         pure_msg = "nix pure";
       };
 
-      status = {
-        # código de saída quando o comando falha
-        disabled = false;
-        symbol = "✘ ";
-        format = "[$symbol$status]($style) ";
-        style = "bold red";
-      };
-
       character = {
-        success_symbol = "[❯](bold green)";
-        error_symbol = "[❯](bold red)";
+        success_symbol = "[● ▸](bright-black)";
+        error_symbol = "[✘ ▸](bold red)"; # o último comando falhou
       };
     };
   };
