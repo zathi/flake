@@ -17,6 +17,10 @@ in
     extraPackages = [ pkgs.mangohud ]; # `mangohud %command%`: fps e uso de cpu/gpu na tela
   };
 
+  # jogos no proton em wayland (PROTON_ENABLE_WAYLAND=1) tratam o LG como monitor principal; sem isso o wine pega o aoc
+  # e, ao abrir um menu, manda o cursor para o centro dele: fica preso na borda esquerda do LG
+  environment.sessionVariables.PROTON_WAYLAND_MONITOR = "DP-3";
+
   environment.systemPackages = [ pkgs.deadlock-mod-manager-cef ]; # mods do Deadlock (versão cef, a recomendada pelo projeto)
 
   home-manager.users.${username} = {
@@ -44,6 +48,7 @@ in
       Service = {
         ExecStart = "${lib.getExe config.programs.steam.package} -silent";
         KillMode = "process"; # parar o serviço não derruba um jogo aberto
+        Environment = [ "PROTON_WAYLAND_MONITOR=DP-3" ]; # o mesmo para a steam que abre com a sessão
       };
       Install.WantedBy = [ "graphical-session.target" ];
     };

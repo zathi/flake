@@ -35,16 +35,7 @@ let
       fi
     '';
 
-  # último workspace com janelas do monitor em foco (o niri sempre deixa um vazio no fim, que fica de fora)
-  lastWorkspace = pkgs.writeShellScript "niri-last-workspace" ''
-    niri=${lib.getExe pkgs.niri}
-    jq=${lib.getExe pkgs.jq}
-    out=$($niri msg --json focused-output | $jq -r .name)
-    idx=$($niri msg --json workspaces | $jq --arg o "$out" '[.[] | select(.output == $o and .active_window_id != null) | .idx] | max // empty')
-    [ -n "$idx" ] && exec $niri msg action "$1" "$idx" # $1: focus-workspace, move-column-to-workspace ou move-workspace-to-index
-  '';
-
-  # setas: um workspace por vez; Page_Up/Page_Down: o primeiro e o último (com Ctrl move a coluna, com Shift o workspace); os números só movem a coluna
+  # trocar de workspace é com Page_Up/Page_Down (setas ↑/↓ andam na coluna); os números só movem a coluna
   workspaceBinds = lib.mergeAttrsList (
     map (n: {
       "Mod+Ctrl+${toString n}".move-column-to-workspace = n; # move a coluna para o workspace N
@@ -81,21 +72,21 @@ in
       screenshot-path = "~/Pictures/Screenshots/screenshot_%Y-%m-%d_%H-%M-%S.png";
 
       overview = {
-        zoom = 0.6; # tamanho dos workspaces na visão geral
+        zoom = 0.5; # tamanho dos workspaces na visão geral
         backdrop-color = "#050506"; # fundo da visão geral (livery)
         workspace-shadow = {
-          softness = 60;
-          spread = 12;
+          softness = 50;
+          spread = 15;
           offset._props = {
             x = 0;
             y = 10;
           };
-          color = "#000000ee";
+          color = "#00000033"; # #000000ee
         };
       };
 
       layout = {
-        gaps = 5; # espaço entre as janelas e até a borda da tela (px)
+        gaps = 2; # espaço entre as janelas e até a borda da tela (px)
         background-color = "transparent"; # workspaces mostram o wallpaper do backdrop
         always-center-single-column = { }; # janela sozinha no workspace abre no centro
         preset-column-widths._children = [
@@ -131,7 +122,7 @@ in
           on = { };
           hide-when-single-tab = { };
           place-within-column = { };
-          gap = 10;
+          gap = 5;
           width = 4;
           length._props.total-proportion = 1.0;
           position = "right";
@@ -183,10 +174,18 @@ in
           output = {
             _args = [ "HDMI-A-1" ]; # AOC 22B1WG5, à esquerda, em pé
             mode = "1920x1080@60.000";
-            transform = "normal"; # girado 90° (anti-horário): fica 1080x1920; "270" gira para o outro lado
+            transform = "90"; # girado 90° (anti-horário): fica 1080x1920; "270" gira para o outro lado
             position._props = {
               x = 0;
               y = 0;
+            };
+            layout = {
+              # em pé: cada coluna ocupa a largura toda e as janelas se empilham para baixo dentro dela
+              default-column-width.proportion = 1.0;
+              preset-column-widths._children = [
+                { proportion = 1.0; }
+                { proportion = 0.5; }
+              ];
             };
           };
         }
@@ -197,8 +196,8 @@ in
             mode = "1920x1080@143.981";
             transform = "normal";
             position._props = {
-              x = 1920; # largura do aoc em pé
-              y = 0; # centralizado na altura do aoc (1920 - 1080) / 2
+              x = 1080; # largura do aoc em pé
+              y = 420; # centralizado na altura do aoc (1920 - 1080) / 2
             };
           };
         }
@@ -213,7 +212,7 @@ in
         }
         {
           window-rule = {
-            # jogos abrem no monitor de 144 Hz e ligam o vrr nele
+            # jogos abrem no LG (o único com vrr) e ligam o vrr nele
             _children = [
               { match._props.app-id = "^steam_app_"; }
               { match._props.app-id = "^gamescope$"; }
@@ -435,8 +434,8 @@ in
         };
 
         "Mod+Left".focus-column-left = { };
-        "Mod+Down".focus-workspace-down = { }; # janelas da mesma coluna: Mod+J/K
-        "Mod+Up".focus-workspace-up = { };
+        "Mod+Down".focus-window-down = { }; # janela de baixo na mesma coluna (igual Mod+J)
+        "Mod+Up".focus-window-up = { };
         "Mod+Right".focus-column-right = { };
         "Mod+H".focus-column-left = { };
         "Mod+J".focus-window-down = { };
@@ -444,8 +443,8 @@ in
         "Mod+L".focus-column-right = { };
 
         "Mod+Ctrl+Left".move-column-left = { };
-        "Mod+Ctrl+Down".move-column-to-workspace-down = { }; # mover a janela dentro da coluna: Mod+Ctrl+J/K
-        "Mod+Ctrl+Up".move-column-to-workspace-up = { };
+        "Mod+Ctrl+Down".move-window-down = { }; # move a janela dentro da coluna (igual Mod+Ctrl+J)
+        "Mod+Ctrl+Up".move-window-up = { };
         "Mod+Ctrl+Right".move-column-right = { };
         "Mod+Ctrl+H".move-column-left = { };
         "Mod+Ctrl+J".move-window-down = { };
@@ -458,8 +457,8 @@ in
         "Mod+Ctrl+End".move-column-to-last = { };
 
         "Mod+Shift+Left".focus-monitor-left = { };
-        "Mod+Shift+Down".move-workspace-down = { }; # os monitores ficam lado a lado: Mod+Shift+←/→ continua trocando de monitor
-        "Mod+Shift+Up".move-workspace-up = { };
+        "Mod+Shift+Down".focus-monitor-down = { }; # igual Mod+Shift+J
+        "Mod+Shift+Up".focus-monitor-up = { };
         "Mod+Shift+Right".focus-monitor-right = { };
         "Mod+Shift+H".focus-monitor-left = { };
         "Mod+Shift+J".focus-monitor-down = { };
@@ -475,21 +474,12 @@ in
         "Mod+Shift+Ctrl+K".move-column-to-monitor-up = { };
         "Mod+Shift+Ctrl+L".move-column-to-monitor-right = { };
 
-        "Mod+Page_Down".spawn = [
-          "${lastWorkspace}"
-          "focus-workspace"
-        ]; # vai para o último workspace com janelas
-        "Mod+Page_Up".focus-workspace = 1; # vai para o primeiro workspace
-        "Mod+Ctrl+Page_Down".spawn = [
-          "${lastWorkspace}"
-          "move-column-to-workspace"
-        ]; # leva a coluna para o último
-        "Mod+Ctrl+Page_Up".move-column-to-workspace = 1; # leva a coluna para o primeiro
-        "Mod+Shift+Page_Down".spawn = [
-          "${lastWorkspace}"
-          "move-workspace-to-index"
-        ]; # o workspace vira o último
-        "Mod+Shift+Page_Up".move-workspace-to-index = 1; # o workspace vira o primeiro
+        "Mod+Page_Down".focus-workspace-down = { }; # um workspace por vez
+        "Mod+Page_Up".focus-workspace-up = { };
+        "Mod+Ctrl+Page_Down".move-column-to-workspace-down = { }; # leva a coluna junto
+        "Mod+Ctrl+Page_Up".move-column-to-workspace-up = { };
+        "Mod+Shift+Page_Down".move-workspace-down = { }; # muda o workspace de posição
+        "Mod+Shift+Page_Up".move-workspace-up = { };
 
         "Mod+WheelScrollDown" = {
           _props.cooldown-ms = 150; # evita trocar vários workspaces de uma vez
