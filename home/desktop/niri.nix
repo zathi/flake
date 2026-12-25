@@ -70,6 +70,7 @@ in
 
       prefer-no-csd = { }; # pede para os apps não desenharem a própria barra de título
       screenshot-path = "~/Pictures/Screenshots/screenshot_%Y-%m-%d_%H-%M-%S.png";
+      hotkey-overlay.skip-at-startup = { }; # não mostra a lista de atalhos ao iniciar a sessão
 
       overview = {
         zoom = 0.5; # tamanho dos workspaces na visão geral

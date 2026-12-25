@@ -50,11 +50,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797947730,
-        "narHash": "sha256-k43TF/UcOVGea9bDjoanhevvhwjc2xe+JACCdN8cMys=",
+        "lastModified": 1798081427,
+        "narHash": "sha256-jG8yArUAT/y+3AZhlIkb5jQvKiLwk5zS7Osvq5U5FvY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "2bceff1495c3d01fd16f646361c7916b4c1a577c",
+        "rev": "46141248e1f027240150fe3c140c25ec66523efa",
         "type": "github"
       },
       "original": {
@@ -80,8 +80,8 @@
     },
     "livery-theme": {
       "locked": {
-        "lastModified": 1797898072,
-        "narHash": "sha256-gUUZ3mrA2ehJCg548TWiUxcE5eqY6FOM5eU6/dCBw2k=",
+        "lastModified": 1798138090,
+        "narHash": "sha256-0ZPQeBaNZ3+ukfDPfbFruOaw3ReYdT2WbeTXgPfZyAE=",
         "type": "tarball",
         "url": "https://github.com/zathi/livery-theme/archive/refs/heads/main.tar.gz"
       },
@@ -142,11 +142,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1797920637,
-        "narHash": "sha256-4kri65ZgsX8Wp5iRnjYHznVjTUBKVBF+gogCP73jnDs=",
+        "lastModified": 1798119148,
+        "narHash": "sha256-3y3YEk4+xtE3AsTGdxJEExTHbih1H90BQdmWNfFHVM4=",
         "owner": "4evy",
         "repo": "nixcord",
-        "rev": "f2e8f17b944720b4637243f47aa2aaf46a2041c8",
+        "rev": "85d72f3fac15c484e08608d4b3c176771a2df491",
         "type": "github"
       },
       "original": {
@@ -220,8 +220,8 @@
         ]
       },
       "locked": {
-        "lastModified": 1798038245,
-        "narHash": "sha256-fHGnAPs79T6j3m1PSOLF+CcP/yF7exITWLyrd1HCLEI=",
+        "lastModified": 1798125348,
+        "narHash": "sha256-14Jh8dA6719CK0z9l/6CL5dxryrJE6WTjw3eGKMtXMQ=",
         "type": "tarball",
         "url": "https://github.com/zathi/pole/archive/refs/heads/main.tar.gz"
       },
@@ -330,11 +330,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797964808,
-        "narHash": "sha256-Fquw5FRTtjg0m2t3uTzQ/EiHMNWqbq1P8KQjNVP951Y=",
+        "lastModified": 1798123618,
+        "narHash": "sha256-98XLyk/pMRWQTxp8QLXclya7BVyh93wDihsD/ldkYVE=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "e88cbfb2d6aa458f2878a39af39ce951b98cfc08",
+        "rev": "69251743bd1dba9b347f2017d9c5d43ec271854f",
         "type": "github"
       },
       "original": {

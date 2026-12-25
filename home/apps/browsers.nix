@@ -9,6 +9,10 @@ in
 {
   imports = [ inputs.zen-browser.homeModules.beta ];
 
+  programs.librewolf = {
+    enable = true;
+  };
+
   programs.zen-browser = {
     enable = true;
     setAsDefaultBrowser = true;

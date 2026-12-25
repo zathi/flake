@@ -15,6 +15,7 @@ home/       home-manager
   apps/        GUI apps (zen, zed, ghostty, vesktop, sandboxed wine for .exe, ...)
   shell/       fish and starship
   cli/         git, ssh, vms (vm-curator) and terminal packages
+  tui/         terminal programs packaged here (image2ascii)
   dev/         rust, claude code, opencode
   games/       sober (roblox), prism launcher (minecraft)
 assets/     non-nix files (livery mark for fastfetch)
