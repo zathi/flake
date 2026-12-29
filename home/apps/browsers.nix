@@ -1,5 +1,12 @@
-{ inputs, ... }:
+# Navegadores: Ardia (o padrão), Zen (com extensões e mods), LibreWolf e Helium
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 let
+  system = pkgs.stdenv.hostPlatform.system;
   extension = id: {
     # instala/mantém a extensão pela loja da Mozilla
     install_url = "https://addons.mozilla.org/firefox/downloads/latest/${id}/latest.xpi";
@@ -9,13 +16,37 @@ in
 {
   imports = [ inputs.zen-browser.homeModules.beta ];
 
-  programs.librewolf = {
-    enable = true;
-  };
+  home.packages = [
+    inputs.helium.packages.${system}.default
+    inputs.ardia.packages.${system}.default
+  ];
+
+  home.sessionVariables.BROWSER = "ardia";
+
+  xdg.mimeApps.defaultApplications =
+    lib.genAttrs [
+      "text/html"
+      "application/xhtml+xml"
+      "application/x-extension-htm"
+      "application/x-extension-html"
+      "application/x-extension-shtml"
+      "application/x-extension-xht"
+      "application/x-extension-xhtml"
+      "x-scheme-handler/http"
+      "x-scheme-handler/https"
+      "x-scheme-handler/about"
+      "x-scheme-handler/unknown"
+    ] (_: [ "ardia.desktop" ])
+    // lib.genAttrs [
+      "application/json"
+      "text/plain"
+      "x-scheme-handler/mailto"
+    ] (_: [ "zen-beta.desktop" ]); # o Ardia não declara estes tipos
+
+  programs.librewolf.enable = true;
 
   programs.zen-browser = {
     enable = true;
-    setAsDefaultBrowser = true;
 
     policies.ExtensionSettings = {
       "uBlock0@raymondhill.net" = extension "uBlock0@raymondhill.net"; # uBlock Origin

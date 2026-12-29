@@ -8,7 +8,7 @@
   ...
 }:
 let
-  # ipc da shell (system/desktop/pole.nix): pole call <alvo> <ação>
+  # ipc da shell (system/desktop.nix): pole call <alvo> <ação>
   pole =
     args:
     [
@@ -20,6 +20,17 @@ let
   wpctl = "${osConfig.services.pipewire.wireplumber.package}/bin/wpctl"; # volume e microfone (pipewire)
   playerctl = lib.getExe pkgs.playerctl; # play/pause/próxima (mpris)
   brightnessctl = lib.getExe pkgs.brightnessctl; # brilho da tela do notebook (sem efeito em monitor externo)
+
+  # ditado (home/apps/openwhispr.nix): chama o app aberto pelo dbus, porque no niri ele não consegue registrar atalhos globais
+  openwhispr = method: [
+    "${osConfig.systemd.package}/bin/busctl"
+    "--user"
+    "call"
+    "com.openwhispr.App"
+    "/com/openwhispr/App"
+    "com.openwhispr.App"
+    method
+  ];
 
   whenLocked = action: { _props.allow-when-locked = true; } // action; # funciona com a tela bloqueada
 
@@ -63,7 +74,7 @@ in
       };
 
       cursor = {
-        # mesmo cursor de home/desktop/cursor.nix
+        # mesmo cursor de home/desktop/theme.nix
         xcursor-theme = config.home.pointerCursor.name;
         xcursor-size = config.home.pointerCursor.size;
       };
@@ -324,6 +335,37 @@ in
             min-height = 800;
           };
         }
+        {
+          window-rule = {
+            # indicador do ditado: flutua sem roubar o foco, senão o texto não é colado no app certo
+            match._props.app-id = "^open-whispr$";
+            exclude._props.title = "^(Control Panel|Painel de controle)$"; # a janela principal é normal
+            open-floating = true;
+            open-focused = false;
+            shadow.off = { };
+            opacity = 1.0; # sem a translucidez das janelas sem foco
+            background-effect = {
+              xray = false; # sem isso o wallpaper aparece atrás das partes transparentes
+              blur = false;
+              noise = 0;
+              saturation = 1;
+            };
+          };
+        }
+        {
+          window-rule = {
+            # indicador do ditado abre no canto inferior esquerdo; o serviço openwhispr-ancora o mantém no canto quando cresce
+            match._props = {
+              app-id = "^open-whispr$";
+              title = "^(Voice Recorder|Gravador de voz)$";
+            };
+            default-floating-position._props = {
+              x = 0;
+              y = 0;
+              relative-to = "bottom-left";
+            };
+          };
+        }
       ];
 
       binds = workspaceBinds // {
@@ -339,6 +381,20 @@ in
             "launcher"
             "toggle"
           ];
+        };
+        "Mod+D" = {
+          _props = {
+            repeat = false;
+            hotkey-overlay-title = "Dictation: start/stop (OpenWhispr)";
+          };
+          spawn = openwhispr "Toggle";
+        };
+        "Mod+Shift+D" = {
+          _props = {
+            repeat = false;
+            hotkey-overlay-title = "Dictation: cancel (OpenWhispr)";
+          };
+          spawn = openwhispr "CancelDictation";
         };
         "Super+Alt+S" = {
           # leitor de tela (liga/desliga)

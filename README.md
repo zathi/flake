@@ -7,23 +7,44 @@ Still putting it together, so it changes a lot.
 ## Layout
 
 ```
-hosts/      per-machine stuff (desktop: nvidia, games ssd, steam + millennium, g29 wheel; laptop)
-system/     NixOS: boot, user, locale, network (ssh, tailscale, tcp), nix, hardware (disks), niri, login, pole, luciole (file manager), flatpak, games (gamemode, gamescope, sober flatpak)
-home/       home-manager
-  desktop/     niri, gtk, fonts and cursor
-  essentials/  the basics: media viewers, archives, automounting usb drives
-  apps/        GUI apps (zen, zed, ghostty, vesktop, sandboxed wine for .exe, ...)
-  shell/       fish and starship
-  cli/         git, ssh, vms (vm-curator) and terminal packages
-  tui/         terminal programs packaged here (image2ascii)
-  dev/         rust, claude code, opencode
-  games/       sober (roblox), prism launcher (minecraft)
+flake.nix   inputs, and the outputs: hosts, the overlay with my own packages, the formatter
+hosts/      one folder per machine, plus default.nix, which builds each one
+  desktop/     nvidia, games ssd, usb hub, secure boot + windows entry; steam.nix (steam, millennium); wheel.nix (g29)
+  laptop/      hostname and scheduler mode
+system/     NixOS, shared by both machines, one file per subject
+  boot.nix       limine, kernel, cpu scheduler, zram
+  nix.nix        nix settings, the overlay, nh, nix-ld
+  user.nix       the user, shell, locale, and home-manager (which loads home/)
+  network.nix    networkmanager, ssh, tailscale, tcp
+  hardware.nix   bluetooth, power, disks and usb drives, keyboard
+  desktop.nix    niri, umbriel, login screen, pole, luciole, flatpak
+  games.nix      gamemode, gamescope, sober (roblox)
+home/       home-manager, shared by both machines
+  desktop/     niri, umbriel, noctalia, theme (livery, gtk, qt, fonts, cursor), essentials (media, archives, usb automount, default apps)
+  apps/        GUI apps: browsers, vesktop, openwhispr (dictation), ghostty, zed, wine sandbox, games (prism launcher, roblox studio), and the one-liners in misc.nix
+  cli/         shell (fish, starship), tools (git, ssh, terminal programs), dev (neovim, rust, AI agents), fastfetch, vms
+pkgs/       packages that aren't in nixpkgs or any flake, built here (exe-sandbox)
 assets/     non-nix files (livery mark for fastfetch)
 ```
 
-Any `.nix` file dropped into those folders gets picked up by import-tree.
-Files starting with `_` are skipped, they're meant to be imported by another file.
+`system/` and `home/` are loaded whole by import-tree: any `.nix` dropped there is picked up
+(files starting with `_` are skipped, they're meant to be imported by another file).
+`hosts/<name>/` is imported only by its own machine.
 
+## Where to put things
+
+| I want to... | Goes in |
+|---|---|
+| install a program from nixpkgs (no config) | `home.packages` in the matching file of `home/` (`cli/tools.nix`, `apps/misc.nix`...) |
+| configure a program that has a home-manager module | `programs.<name>` in its own file in `home/apps/` or `home/cli/` |
+| something that needs root (service, driver, udev rule, firewall) | the matching file of `system/` |
+| something only one machine has | `hosts/<machine>/` |
+| a flatpak | `services.flatpak.packages` in `system/desktop.nix` |
+| a program that's not in nixpkgs (and no flake packages it) | a file in `pkgs/`, one line in `pkgs/default.nix`, then use `pkgs.<name>` anywhere |
+| a program a flake provides | an input in `flake.nix`, then `inputs.<name>.packages.${system}.default` |
+
+Search packages and options with `nix-search-tv` (or search.nixos.org). After any change: `nrs`.
+A program in `pkgs/` can be built on its own with `nix build .#<name>`.
 ## Hosts
 
 | Machine | Folder | Config name (= hostname) |
@@ -59,7 +80,8 @@ To add another one, create `hosts/<name>/` and add it to the list in `hosts/defa
 After the first build:
 
 - `nrs` stages everything and rebuilds (`git add .` + `nh os switch`)
-- `fc [message]` commits and pushes to GitHub (defaults to "flake commit")
+- `fc` commits everything as "flake commit" and pushes to GitHub
+- `nfu` updates every input, `nfur` updates and rebuilds
 
 Only the last 5 generations are kept: older ones are dropped on every switch, and nh clears the store daily.
 
@@ -69,15 +91,25 @@ Only the last 5 generations are kept: older ones are dropped on every switch, an
 (the tarball of its `main` branch) and starts with the niri session. It replaced Pulsar.
 It's the launcher (`Mod+Space`), wallpaper and notifications. After pushing to Pole: `nix flake update pole`.
 
+[Umbriel](https://github.com/noctalia-dev/umbriel) is a second session to pick on the login screen, with the niri config translated in
+`home/desktop/umbriel.nix`. Its shell is [Noctalia](https://github.com/noctalia-dev/noctalia) (`home/desktop/noctalia.nix`), since Pole only talks to niri.
+
+## Dictation
+
+[OpenWhispr](https://github.com/OpenWhispr/openwhispr) starts hidden with the session. `Mod+D` starts and stops dictation
+(the text is pasted where the cursor is), `Mod+Shift+D` cancels. The local models (Whisper Turbo, Ribbon 1 and Text Edit 2B)
+are downloaded by the flake; which one is used, the language and the microphone are picked inside the app.
+Update with `nix flake update openwhispr`.
+
 ## Theme
 
 Everything follows [Livery](https://github.com/zathi/livery-theme) through its home-manager module, set up in
 `home/desktop/theme.nix`: GTK 3/4 and libadwaita, Qt (through the GTK colors), Ghostty, Luciole, Zed, Vesktop, btop, fzf and Steam (Millennium, desktop only).
 Change `livery.variant` in that file (dark, light, high-contrast, night, oled) to switch all of them at once.
 niri takes the Livery dark colors in `home/desktop/niri.nix`. fish and starship use the terminal's colors by name, so they follow Ghostty.
-Icons are Adwaita (Livery has no icon theme).
+Icons are Livery's own, falling back to Adwaita.
 
 ## Remote access
 
-SSH only takes keys (listed in `system/core/users.nix`). Tailscale connects the machines from anywhere:
+SSH only takes keys (listed in `system/user.nix`). Tailscale connects the machines from anywhere:
 after `sudo tailscale up` on both, `ssh desktop` and `ssh laptop` reach each other on the same network or away.

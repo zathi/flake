@@ -1,8 +1,6 @@
-{ inputs, pkgs, ... }:
+{ inputs, ... }:
 {
   imports = [ inputs.nixcord.homeModules.nixcord ];
-
-  #home.packages = [ pkgs.discord ];
 
   xdg.mimeApps.defaultApplications."x-scheme-handler/discord" = [ "vesktop.desktop" ]; # links discord:// abrem no vesktop
 

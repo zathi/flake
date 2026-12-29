@@ -1,4 +1,4 @@
-# Cada host = pasta em hosts/ + módulos compartilhados (system/ e home/).
+# Cada host = a pasta dele em hosts/ + tudo de system/ (que, pelo system/user.nix, carrega home/).
 # O nome à esquerda tem que ser igual ao networking.hostName do host,
 # assim `nh os switch` e `nixos-rebuild switch --flake ~/flake` acham sozinhos.
 { self, inputs, ... }:
@@ -17,8 +17,7 @@ let
       specialArgs = { inherit self inputs username; };
       modules = [
         dir
-        "${self}/system"
-        "${self}/home"
+        (inputs.import-tree ../system) # todo .nix de system/ (os que começam com "_" ficam de fora)
       ];
     };
 

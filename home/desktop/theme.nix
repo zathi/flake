@@ -1,4 +1,4 @@
-# Tema Livery (github.com/zathi/livery-theme) em todo o sistema, pelo módulo do próprio repositório
+# Aparência: tema Livery (github.com/zathi/livery-theme) em todos os apps, gtk/qt, fontes e cursor
 {
   inputs,
   lib,
@@ -29,8 +29,33 @@
 
   # ícones: o livery.icons (ligado pelo livery.enable) instala o tema livery e herda o adwaita no que faltar
 
+  gtk = {
+    enable = true;
+    gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
+  };
+
+  dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark"; # apps gtk4/libadwaita no modo escuro
+
   qt = {
     enable = true;
     platformTheme.name = "gtk3"; # apps qt (obs, prism launcher) pegam as cores do gtk
   };
+
+  home.pointerCursor = {
+    # mesmo cursor do niri nos apps gtk e x11
+    enable = true;
+    name = "Bibata-Modern-Ice";
+    package = pkgs.bibata-cursors;
+    size = 12;
+    gtk.enable = true;
+  };
+
+  fonts.fontconfig.enable = true; # faz os apps acharem as fontes do home-manager
+
+  home.packages = with pkgs; [
+    geist-font # Geist e Geist Mono (zed)
+    nerd-fonts.geist-mono # GeistMono Nerd Font (ghostty)
+    nerd-fonts.symbols-only # ícones para as fontes sem Nerd Font
+    dm-mono # tema system24 do vesktop
+  ];
 }

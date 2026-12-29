@@ -1,4 +1,4 @@
-# Steam só no desktop (no notebook não uso): biblioteca no SSD de jogos (ssd.nix)
+# Steam (só no desktop): biblioteca no SSD de jogos, Millennium e Proton-GE
 {
   config,
   pkgs,
@@ -21,8 +21,6 @@ in
   # e, ao abrir um menu, manda o cursor para o centro dele: fica preso na borda esquerda do LG
   environment.sessionVariables.PROTON_WAYLAND_MONITOR = "DP-3";
 
-  environment.systemPackages = [ pkgs.deadlock-mod-manager-cef ]; # mods do Deadlock (versão cef, a recomendada pelo projeto)
-
   home-manager.users.${username} = {
     livery.steam.enable = true; # tema livery no millennium (home/desktop/theme.nix): escolha "livery" e a variante nas configurações dele
 
@@ -30,13 +28,6 @@ in
     home.file.".local/share/Steam/steam_dev.cfg".text = ''
       unShaderBackgroundProcessingThreads 12
     '';
-
-    # botão "instalar" do site deadlockmods.app abre o mod manager
-    xdg.mimeApps.defaultApplications = lib.genAttrs [
-      "x-scheme-handler/deadlock-mod-manager"
-      "x-scheme-handler/deadlock-modmanager"
-      "x-scheme-handler/dlmm"
-    ] (_: [ "Deadlock Mod Manager.desktop" ]);
 
     # abre na bandeja ao entrar no niri, para já estar pronta (e atualizada) na hora de jogar
     systemd.user.services.steam = lib.mkIf autostart {
