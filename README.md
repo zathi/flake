@@ -88,7 +88,7 @@ Only the last 5 generations are kept: older ones are dropped on every switch, an
 ## Desktop shell
 
 [Pole](https://github.com/zathi/pole), my own Quickshell shell for niri, comes in as the `pole` flake input
-(the tarball of its `main` branch) and starts with the niri session. It replaced Pulsar.
+(the tarball of the branch set in `flake.nix`) and starts with the niri session. It replaced Pulsar.
 It's the launcher (`Mod+Space`), wallpaper and notifications. After pushing to Pole: `nix flake update pole`.
 
 [Umbriel](https://github.com/noctalia-dev/umbriel) is a second session to pick on the login screen, with the niri config translated in
