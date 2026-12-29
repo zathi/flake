@@ -21,7 +21,7 @@ system/     NixOS, shared by both machines, one file per subject
   games.nix      gamemode, gamescope, sober (roblox)
 home/       home-manager, shared by both machines
   desktop/     niri, umbriel, noctalia, theme (livery, gtk, qt, fonts, cursor), essentials (media, archives, usb automount, default apps)
-  apps/        GUI apps: browsers, vesktop, openwhispr (dictation), ghostty, zed, wine sandbox, games (prism launcher, roblox studio), and the one-liners in misc.nix
+  apps/        GUI apps: browsers, vesktop, openwhispr (dictation), ghostty, zed, wine sandbox, proton (pass and vpn, app and cli; drive, cli only), games (prism launcher, roblox studio), and the one-liners in misc.nix
   cli/         shell (fish, starship), tools (git, ssh, terminal programs), dev (neovim, rust, AI agents), fastfetch, vms
 pkgs/       packages that aren't in nixpkgs or any flake, built here (exe-sandbox)
 assets/     non-nix files (livery mark for fastfetch)

@@ -3,7 +3,6 @@
 {
   home.packages = with pkgs; [
     nix-search-tv # procura pacotes no nixpkgs/NixOS/home-manager
-    proton-pass-cli # pass-cli: gerenciador de senhas
     ani-cli # anime no terminal
     tdf # leitor de pdf no terminal
     mangal # baixa mangá no terminal
