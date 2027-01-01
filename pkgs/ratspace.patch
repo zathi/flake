@@ -1,0 +1,275 @@
+--- a/crates/ratspace/src/compositor/mod.rs
++++ b/crates/ratspace/src/compositor/mod.rs
+@@ -54,19 +54,27 @@
+             config,
+             state::view::Role::Viewer(viewer),
+         )?;
++        // Local patch: declared after the state and event loop, so it is dropped before them.
++        let _output: Box<dyn std::any::Any>;
+         let ((width, height), scale) = if tty {
+             #[cfg(feature = "tty")]
+             {
+-                (
+-                    TtyOutput::init(&mut event_loop, &mut state, config)?,
+-                    config.output.scale,
+-                )
++                let (output, size) = TtyOutput::init(&mut event_loop, &mut state, config)?;
++                _output = Box::new(output);
++                (size, config.output.scale)
+             }
+             #[cfg(not(feature = "tty"))]
+             anyhow::bail!("TTY output is disabled, rebuild Ratspace with --features tty")
+         } else {
+-            let window = WinitOutput::init(&mut event_loop, &mut state)?;
+-            (window.size(), window.scale_factor())
++            // Local patch: name the session in the title, so window rules can tell them apart.
++            let title = info.map_or_else(
++                || "Ratspace".to_owned(),
++                |info| format!("Ratspace: {}", info.name),
++            );
++            let window = WinitOutput::init(&mut event_loop, &mut state, &title)?;
++            let geometry = (window.size(), window.scale_factor());
++            _output = Box::new(window);
++            geometry
+         };
+         // Open the window or acquire the seat before starting an independent
+         // desktop. A failed display initialization must not leave a host behind.
+--- a/crates/ratspace/src/compositor/state/view/viewer/portals.rs
++++ b/crates/ratspace/src/compositor/state/view/viewer/portals.rs
+@@ -34,18 +34,101 @@
+ 
+         // Service activation can take seconds. Serialize rapid session switches
+         // off the render thread and skip any that have already been superseded.
+-        static LATEST: AtomicU64 = AtomicU64::new(0);
+-        static UPDATE: Mutex<()> = Mutex::new(());
+         let ticket = LATEST.fetch_add(1, Ordering::Relaxed) + 1;
+         let _ = thread::Builder::new()
+             .name("ratspace-portals".into())
+             .spawn(move || {
+-                let _guard = UPDATE.lock().unwrap_or_else(|e| e.into_inner());
++                let mut previous = PREVIOUS.lock().unwrap_or_else(|e| e.into_inner());
+                 if LATEST.load(Ordering::Relaxed) == ticket {
++                    let current = activation_environment();
++                    if !is_ratspace(&current) {
++                        *previous = current;
++                    }
+                     publish(&display, x11.as_deref());
+                 }
+             });
+     }
++
++    /// Hands the activation environment back while another VT is active.
++    pub(crate) fn release_tty_portals() {
++        let ticket = LATEST.fetch_add(1, Ordering::Relaxed) + 1;
++        let _ = thread::Builder::new()
++            .name("ratspace-portals".into())
++            .spawn(move || restore(ticket));
++    }
++
++    /// Hands it back before the process exits.
++    pub(crate) fn restore_tty_portals() {
++        restore(LATEST.fetch_add(1, Ordering::Relaxed) + 1);
++    }
++}
++
++static LATEST: AtomicU64 = AtomicU64::new(0);
++
++// Local patch: what niri or Umbriel had published before this TTY replaced it.
++// Without it, their file choosers and D-Bus apps would open in this session.
++static PREVIOUS: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
++
++const ACTIVATION_KEYS: [&str; 4] = [
++    "WAYLAND_DISPLAY",
++    "XDG_CURRENT_DESKTOP",
++    "XDG_SESSION_TYPE",
++    "DISPLAY",
++];
++
++fn activation_environment() -> Vec<(String, String)> {
++    let Ok(result) = Command::new("systemctl")
++        .args(["--user", "show-environment"])
++        .output()
++    else {
++        return Vec::new();
++    };
++    String::from_utf8_lossy(&result.stdout)
++        .lines()
++        .filter_map(|line| line.split_once('='))
++        .filter(|(key, _)| ACTIVATION_KEYS.contains(key))
++        .map(|(key, value)| (key.to_owned(), value.to_owned()))
++        .collect()
++}
++
++fn lookup<'a>(vars: &'a [(String, String)], key: &str) -> Option<&'a str> {
++    vars.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
++}
++
++fn is_ratspace(vars: &[(String, String)]) -> bool {
++    lookup(vars, "XDG_CURRENT_DESKTOP") == Some("ratspace")
++}
++
++fn restore(ticket: u64) {
++    let previous = PREVIOUS.lock().unwrap_or_else(|e| e.into_inner());
++    if LATEST.load(Ordering::Relaxed) != ticket {
++        return;
++    }
++    let Some(display) = lookup(&previous, "WAYLAND_DISPLAY") else {
++        return;
++    };
++    let Some(runtime) = env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from) else {
++        return;
++    };
++    // The other desktop may have logged out, or a new one may have published itself.
++    if !runtime.join(display).exists() || !is_ratspace(&activation_environment()) {
++        return;
++    }
++    let mut command = Command::new("dbus-update-activation-environment");
++    if env::var_os("DBUS_SESSION_BUS_ADDRESS").is_none() {
++        command.env(
++            "DBUS_SESSION_BUS_ADDRESS",
++            format!("unix:path={}", runtime.join("bus").display()),
++        );
++    }
++    command.arg("--systemd");
++    for key in ACTIVATION_KEYS {
++        command.arg(format!("{key}={}", lookup(&previous, key).unwrap_or_default()));
++    }
++    if command.status().is_ok_and(|status| status.success()) {
++        refresh_backend(Path::new(display), GTK);
++        refresh_backend(Path::new(display), FRONTEND);
++    }
+ }
+ 
+ // The viewer socket follows session handoffs, including ones received by FD.
+--- a/crates/ratspace/src/output/tty.rs
++++ b/crates/ratspace/src/output/tty.rs
+@@ -55,7 +55,20 @@
+ const COLOR_FORMATS: &[Fourcc] = &[Fourcc::Abgr8888, Fourcc::Argb8888];
+ 
+ /// Initializes one physical DRM output for a direct TTY session.
+-pub(crate) struct TtyOutput;
++pub(crate) struct TtyOutput {
++    backend: Rc<RefCell<TtyBackend>>,
++}
++
++// Local patch: NVIDIA's EGL frees its state twice if the Wayland display is destroyed first.
++// The desktop on the other VT also gets its activation environment back.
++impl Drop for TtyOutput {
++    fn drop(&mut self) {
++        if let Ok(mut backend) = self.backend.try_borrow_mut() {
++            backend.renderer.unbind_wl_display();
++        }
++        State::restore_tty_portals();
++    }
++}
+ 
+ /// Owns the DRM output state shared by rendering and session events.
+ struct TtyBackend {
+@@ -91,7 +104,7 @@
+         event_loop: &mut EventLoop<'static, State>,
+         state: &mut State,
+         config: &Config,
+-    ) -> Result<(i32, i32)> {
++    ) -> Result<(Self, (i32, i32))> {
+         let scale = config.output.scale;
+         let pointer = Pointer::new(&config.pointer, scale)?;
+         let (mut session, session_notifier) =
+@@ -235,7 +248,7 @@
+             libinput,
+         );
+ 
+-        Ok((size.0 as i32, size.1 as i32))
++        Ok((Self { backend }, (size.0 as i32, size.1 as i32)))
+     }
+ 
+     /// Opens the primary DRM node through the active libseat session.
+@@ -262,10 +275,14 @@
+         smithay::reexports::drm::control::Mode,
+     )> {
+         let resources = device.resource_handles().context("read DRM resources")?;
+-        resources
++        // Local patch: prefer DP-3 (LG UltraGear), otherwise the first output.
++        let is_favorite = |info: &connector::Info| {
++            info.interface().as_str() == "DP" && info.interface_id() == 3
++        };
++        let mut outputs: Vec<_> = resources
+             .connectors()
+             .iter()
+-            .find_map(|handle| {
++            .filter_map(|handle| {
+                 let info = device.get_connector(*handle, true).ok()?;
+                 if info.state() != connector::State::Connected {
+                     return None;
+@@ -289,6 +306,13 @@
+                 });
+                 Some((info, current_crtc.or(compatible_crtc)?, mode))
+             })
++            .collect();
++        let chosen = outputs
++            .iter()
++            .position(|(info, ..)| is_favorite(info))
++            .unwrap_or(0);
++        (!outputs.is_empty())
++            .then(|| outputs.swap_remove(chosen))
+             .context("no connected DRM output with a compatible CRTC")
+     }
+ 
+@@ -392,6 +416,7 @@
+                     backend.session_active = false;
+                     backend.cancel_frame_callbacks(&redraw_handle);
+                     backend.output_manager.pause();
++                    State::release_tty_portals();
+                 }
+                 SessionEvent::ActivateSession => {
+                     if libinput.resume().is_err() {
+--- a/crates/ratspace/src/output/winit.rs
++++ b/crates/ratspace/src/output/winit.rs
+@@ -23,20 +23,31 @@
+ 
+ /// Owns the initial size of Ratspace's nested Winit output.
+ pub(crate) struct WinitOutput {
++    backend: Rc<RefCell<WinitGraphicsBackend<GlesRenderer>>>,
+     size: (i32, i32),
+     scale_factor: f64,
+ }
+ 
++// Local patch: NVIDIA's EGL frees its state twice if the Wayland display is destroyed first.
++impl Drop for WinitOutput {
++    fn drop(&mut self) {
++        if let Ok(mut backend) = self.backend.try_borrow_mut() {
++            backend.renderer().unbind_wl_display();
++        }
++    }
++}
++
+ /// Creates the nested window, advertises its output, and renders its events.
+ impl WinitOutput {
+     /// Initializes a Winit window and registers it with the compositor event loop.
+     pub(crate) fn init(
+         event_loop: &mut EventLoop<'static, State>,
+         state: &mut State,
++        title: &str,
+     ) -> Result<Self> {
+         let (mut backend, winit_events) = winit::init::<GlesRenderer>()
+             .map_err(|error| anyhow!("initialize nested Winit output: {error:?}"))?;
+-        backend.window().set_title("Ratspace");
++        backend.window().set_title(title);
+         let _ = backend.renderer().bind_wl_display(state.display_handle());
+         state.update_shm_formats(backend.renderer().shm_formats());
+         let size = backend.window_size();
+@@ -86,6 +97,7 @@
+         }));
+ 
+         let keyboard_backend = Rc::clone(&backend);
++        let owned_backend = Rc::clone(&backend);
+         let mut resize_pending = true;
+         let cursor_visible = Cell::new(true);
+         let cursor_icon = Cell::new(None);
+@@ -129,6 +141,7 @@
+         state.install_host_keyboard(keyboard_backend);
+ 
+         Ok(Self {
++            backend: owned_backend,
+             size: (size.w, size.h),
+             scale_factor,
+         })

@@ -4,7 +4,6 @@
   inputs,
   lib,
   pkgs,
-  username,
   ...
 }:
 {
@@ -12,7 +11,6 @@
     inputs.sysc-greet.nixosModules.default
     inputs.pole.nixosModules.default
     inputs.nix-flatpak.nixosModules.nix-flatpak
-    inputs.openwhispr.nixosModules.default
   ];
 
   programs.niri.enable = true; # cria a sessão e liga portais, polkit e keyring (a config fica em home/desktop/niri.nix)
@@ -38,7 +36,6 @@
     brightnessctl # brilho da tela (teclas XF86MonBrightness)
     playerctl # play/pause/próxima (teclas de mídia)
     wl-clipboard # wl-copy e wl-paste
-    pulseaudio # só o pactl: sem ele o openwhispr acha que todo uso do microfone é uma reunião
   ];
   programs.niri.useNautilus = false; # o módulo do niri registra o nautilus no dbus para o portal do gnome; agora quem faz isso é o luciole
   xdg.portal = {
@@ -52,12 +49,6 @@
       "org.freedesktop.impl.portal.FileChooser" = "luciole";
       "org.freedesktop.impl.portal.Secret" = "gnome-keyring"; # senhas salvas, como no niri
     };
-  };
-
-  # ditado por voz: instala o app e o que ele usa para colar o texto (ydotoold e /dev/uinput); o resto está em home/apps/openwhispr.nix
-  programs.openwhispr = {
-    enable = true;
-    users = [ username ]; # grupos ydotool e uinput (só valem depois de sair e entrar na sessão)
   };
 
   services.flatpak = {

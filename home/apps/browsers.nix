@@ -1,4 +1,4 @@
-# Navegadores: Ardia (o padrão), Zen (com extensões e mods), LibreWolf e Helium
+# Navegadores: Ardia (o padrão), Zen (com extensões e mods) e Helium
 {
   inputs,
   lib,
@@ -42,8 +42,6 @@ in
       "text/plain"
       "x-scheme-handler/mailto"
     ] (_: [ "zen-beta.desktop" ]); # o Ardia não declara estes tipos
-
-  programs.librewolf.enable = true;
 
   programs.zen-browser = {
     enable = true;

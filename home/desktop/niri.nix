@@ -21,26 +21,19 @@ let
   playerctl = lib.getExe pkgs.playerctl; # play/pause/próxima (mpris)
   brightnessctl = lib.getExe pkgs.brightnessctl; # brilho da tela do notebook (sem efeito em monitor externo)
 
-  # ditado (home/apps/openwhispr.nix): chama o app aberto pelo dbus, porque no niri ele não consegue registrar atalhos globais
-  openwhispr = method: [
-    "${osConfig.systemd.package}/bin/busctl"
-    "--user"
-    "call"
-    "com.openwhispr.App"
-    "/com/openwhispr/App"
-    "com.openwhispr.App"
-    method
-  ];
-
   whenLocked = action: { _props.allow-when-locked = true; } // action; # funciona com a tela bloqueada
 
   # Copiar/colar universal: Ctrl+Shift+C/V no terminal (ghostty) e Ctrl+C/V nos outros apps
   clipboard =
     action: key:
     pkgs.writeShellScript "niri-${action}" ''
-      app="$(${pkgs.niri}/bin/niri msg --json focused-window | ${pkgs.jq}/bin/jq -r '.app_id // empty')"
+      window="$(${pkgs.niri}/bin/niri msg --json focused-window)"
+      app="$(${pkgs.jq}/bin/jq -r '.app_id // empty' <<< "$window")"
+      title="$(${pkgs.jq}/bin/jq -r '.title // empty' <<< "$window")"
       if [ "$app" = "com.mitchellh.ghostty" ]; then
         exec ${pkgs.wtype}/bin/wtype -M ctrl -M shift -k ${key} -m shift -m ctrl
+      elif [ -z "$app" ] && [[ "$title" = Ratspace* ]]; then # lê as teclas físicas, o wtype chegaria trocado: lá é Ctrl+Alt+C/V
+        exit 0
       else
         exec ${pkgs.wtype}/bin/wtype -M ctrl -k ${key} -m ctrl
       fi
@@ -319,6 +312,25 @@ in
         }
         {
           window-rule = {
+            # ratspace abre maximizado (a janela não tem app-id, só título; o nome da sessão vem de pkgs/ratspace.patch)
+            match._props.title = "^Ratspace(: .+)?$";
+            open-maximized = true;
+          };
+        }
+        {
+          window-rule = {
+            match._props.title = "^Ratspace: work$";
+            open-on-output = "DP-3"; # LG; no notebook não existe e o niri ignora
+          };
+        }
+        {
+          window-rule = {
+            match._props.title = "^Ratspace: lateral$";
+            open-on-output = "HDMI-A-1"; # AOC
+          };
+        }
+        {
+          window-rule = {
             # diálogos do sistema (abrir/salvar arquivo) flutuando
             match._props.app-id = "^(xdg-desktop-portal-(gtk|gnome)|org\\.freedesktop\\.impl\\.portal\\.desktop\\.(gtk|gnome))$";
             open-floating = true;
@@ -335,37 +347,6 @@ in
             min-height = 800;
           };
         }
-        {
-          window-rule = {
-            # indicador do ditado: flutua sem roubar o foco, senão o texto não é colado no app certo
-            match._props.app-id = "^open-whispr$";
-            exclude._props.title = "^(Control Panel|Painel de controle)$"; # a janela principal é normal
-            open-floating = true;
-            open-focused = false;
-            shadow.off = { };
-            opacity = 1.0; # sem a translucidez das janelas sem foco
-            background-effect = {
-              xray = false; # sem isso o wallpaper aparece atrás das partes transparentes
-              blur = false;
-              noise = 0;
-              saturation = 1;
-            };
-          };
-        }
-        {
-          window-rule = {
-            # indicador do ditado abre no canto inferior esquerdo; o serviço openwhispr-ancora o mantém no canto quando cresce
-            match._props = {
-              app-id = "^open-whispr$";
-              title = "^(Voice Recorder|Gravador de voz)$";
-            };
-            default-floating-position._props = {
-              x = 0;
-              y = 0;
-              relative-to = "bottom-left";
-            };
-          };
-        }
       ];
 
       binds = workspaceBinds // {
@@ -375,26 +356,28 @@ in
           _props.hotkey-overlay-title = "Open a Terminal: Ghostty";
           spawn = "ghostty";
         };
+        "Mod+O" = {
+          _props.hotkey-overlay-title = "Ratspace: work (LG)";
+          spawn = [
+            "ratspace"
+            "open"
+            "work"
+          ];
+        };
+        "Mod+Shift+O" = {
+          _props.hotkey-overlay-title = "Ratspace: lateral (AOC)";
+          spawn = [
+            "ratspace"
+            "open"
+            "lateral"
+          ];
+        };
         "Mod+Space" = {
           _props.hotkey-overlay-title = "Run an Application: Pole launcher";
           spawn = pole [
             "launcher"
             "toggle"
           ];
-        };
-        "Mod+D" = {
-          _props = {
-            repeat = false;
-            hotkey-overlay-title = "Dictation: start/stop (OpenWhispr)";
-          };
-          spawn = openwhispr "Toggle";
-        };
-        "Mod+Shift+D" = {
-          _props = {
-            repeat = false;
-            hotkey-overlay-title = "Dictation: cancel (OpenWhispr)";
-          };
-          spawn = openwhispr "CancelDictation";
         };
         "Super+Alt+S" = {
           # leitor de tela (liga/desliga)

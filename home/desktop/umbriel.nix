@@ -15,19 +15,6 @@ let
   # ipc da shell (home/desktop/noctalia.nix): noctalia msg <comando>
   noctalia = command: "spawn ${lib.getExe config.programs.noctalia.package} msg ${command}";
 
-  # ditado (home/apps/openwhispr.nix): chama o app aberto pelo dbus
-  openwhispr =
-    method:
-    once (spawn [
-      "${osConfig.systemd.package}/bin/busctl"
-      "--user"
-      "call"
-      "com.openwhispr.App"
-      "/com/openwhispr/App"
-      "com.openwhispr.App"
-      method
-    ]);
-
   # funciona com a tela bloqueada
   whenLocked = command: {
     action = noctalia command;
@@ -50,9 +37,13 @@ let
   clipboard =
     action: key:
     "spawn ${pkgs.writeShellScript "umbriel-${action}" ''
-      app="$(${lib.getExe umbriel} focused-window --json | ${lib.getExe pkgs.jq} -r '.app_id // empty')"
+      window="$(${lib.getExe umbriel} focused-window --json)"
+      app="$(${lib.getExe pkgs.jq} -r '.app_id // empty' <<< "$window")"
+      title="$(${lib.getExe pkgs.jq} -r '.title // empty' <<< "$window")"
       if [ "$app" = "com.mitchellh.ghostty" ]; then
         exec ${lib.getExe pkgs.wtype} -M ctrl -M shift -k ${key} -m shift -m ctrl
+      elif [ -z "$app" ] && [[ "$title" = Ratspace* ]]; then # lê as teclas físicas, o wtype chegaria trocado: lá é Ctrl+Alt+C/V
+        exit 0
       else
         exec ${lib.getExe pkgs.wtype} -M ctrl -k ${key} -m ctrl
       fi
@@ -284,6 +275,21 @@ let
         default_maximize = true;
       }
       {
+        # ratspace abre maximizado (a janela não tem app-id, só título; o nome da sessão vem de pkgs/ratspace.patch)
+        match.title = "^Ratspace(: .+)?$";
+        default_maximize = true;
+      }
+      {
+        match.title = "^Ratspace: work$";
+        default_output = "DP-3"; # LG; sem a regra, abriria no monitor do mouse
+        default_focused = true;
+      }
+      {
+        match.title = "^Ratspace: lateral$";
+        default_output = "HDMI-A-1"; # AOC
+        default_focused = true;
+      }
+      {
         # picture-in-picture abre flutuando
         match = {
           app_id = "zen$";
@@ -308,33 +314,6 @@ let
         default_floating_size_px = {
           width = 1020;
           height = 900;
-        };
-      }
-      {
-        # indicador do ditado: flutua sem roubar o foco, senão o texto não é colado no app certo
-        match = {
-          app_id = "^open-whispr$";
-          title = "^(?!(Control Panel|Painel de controle)$)"; # a janela principal é normal
-        };
-        default_floating = true;
-        default_focused = false;
-        focus_on_activate = false;
-        shadow = false;
-        opacity = 1.0;
-        blur = false; # sem isso o wallpaper aparece atrás das partes transparentes
-        blur_client_requests = false;
-        corner_radius = 0;
-      }
-      {
-        # abre no canto inferior esquerdo; o serviço openwhispr-ancora o mantém no canto quando cresce
-        match = {
-          app_id = "^open-whispr$";
-          title = "^(Voice Recorder|Gravador de voz)$";
-        };
-        default_position = {
-          x = 0;
-          y = 0;
-          anchor = "bottom_left";
         };
       }
     ];
@@ -364,10 +343,10 @@ let
         "Mod+Shift+Slash" = "cheatsheet-toggle"; # lista de atalhos
 
         "Mod+Return" = "spawn ghostty";
+        "Mod+O" = "spawn ratspace open work"; # LG
+        "Mod+Shift+O" = "spawn ratspace open lateral"; # AOC
         #"Mod" = noctalia "panel-toggle control-center"; # um toque no Super abre o painel, como na pole
         "Mod+Space" = once (noctalia "panel-toggle launcher");
-        "Mod+D" = openwhispr "Toggle"; # ditado: começa/para
-        "Mod+Shift+D" = openwhispr "CancelDictation";
 
         # pela noctalia, que mostra o aviso na tela
         "XF86AudioRaiseVolume" = whenLocked "volume-up"; # no máximo 100%

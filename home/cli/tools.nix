@@ -11,6 +11,7 @@
 
   programs.btop.enable = true; # monitor de cpu, memória, disco e rede
   programs.yt-dlp.enable = true;
+  programs.yazi.enable = true;
 
   programs.git = {
     enable = true;

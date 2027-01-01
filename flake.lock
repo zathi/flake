@@ -20,6 +20,43 @@
         "type": "github"
       }
     },
+    "crane": {
+      "locked": {
+        "lastModified": 1797626930,
+        "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
+    "fenix": {
+      "inputs": {
+        "nixpkgs": [
+          "ratspace",
+          "nixpkgs"
+        ],
+        "rust-analyzer-src": "rust-analyzer-src"
+      },
+      "locked": {
+        "lastModified": 1797947096,
+        "narHash": "sha256-WL2OgzSqwHhEZ4HJlI2k4GCI8+ibVhZ8uygg5vvNmo0=",
+        "owner": "nix-community",
+        "repo": "fenix",
+        "rev": "757b2ac18143970ba45009f8d809ea76bcc59f10",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "fenix",
+        "type": "github"
+      }
+    },
     "flake-utils": {
       "inputs": {
         "systems": "systems"
@@ -253,23 +290,6 @@
         "type": "github"
       }
     },
-    "openwhispr": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798447839,
-        "narHash": "sha256-21lV6SI9703pnbHLyxpflCYzsfXt8m6/qR2UQ4S4K38=",
-        "type": "tarball",
-        "url": "https://github.com/OpenWhispr/openwhispr/archive/refs/heads/main.tar.gz"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://github.com/OpenWhispr/openwhispr/archive/refs/heads/main.tar.gz"
-      }
-    },
     "pole": {
       "inputs": {
         "nixpkgs": [
@@ -287,6 +307,28 @@
         "url": "https://github.com/zathi/pole/archive/refs/heads/restart-0.15.tar.gz"
       }
     },
+    "ratspace": {
+      "inputs": {
+        "crane": "crane",
+        "fenix": "fenix",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798710880,
+        "narHash": "sha256-w591xwmfUI8I+9Tn+u8qmv1+iL45KE60OwWWi83ugn0=",
+        "owner": "orhun",
+        "repo": "ratspace",
+        "rev": "47558810cb7945c4ac6c7d48e7200012be56d224",
+        "type": "github"
+      },
+      "original": {
+        "owner": "orhun",
+        "repo": "ratspace",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "ardia": "ardia",
@@ -297,11 +339,28 @@
         "nix-flatpak": "nix-flatpak",
         "nixcord": "nixcord",
         "nixpkgs": "nixpkgs",
-        "openwhispr": "openwhispr",
         "pole": "pole",
+        "ratspace": "ratspace",
         "sysc-greet": "sysc-greet",
         "tuimessenger": "tuimessenger",
         "zen-browser": "zen-browser"
+      }
+    },
+    "rust-analyzer-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797864150,
+        "narHash": "sha256-uM4JF0l2TMXZivVPtvyhS+9YV8zVpaEeyaO4CZfBQII=",
+        "owner": "rust-lang",
+        "repo": "rust-analyzer",
+        "rev": "f7b00e7289dc3bf8fb2674932b902f5429c2246d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-lang",
+        "ref": "nightly",
+        "repo": "rust-analyzer",
+        "type": "github"
       }
     },
     "sysc-greet": {

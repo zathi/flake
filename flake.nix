@@ -40,8 +40,8 @@
       inputs.home-manager.follows = "home-manager";
     };
 
-    openwhispr = {
-      url = "https://github.com/OpenWhispr/openwhispr/archive/refs/heads/main.tar.gz"; # voice dictation; main, because each release tag still packages the previous version
+    ratspace = {
+      url = "github:orhun/ratspace"; # wayland desktop + terminal multiplexer with detachable sessions (guide: docs/ratspace.md)
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -78,7 +78,7 @@
           };
         in
         {
-          inherit (pkgs) exe-sandbox;
+          inherit (pkgs) exe-sandbox herdr-app;
         }
       );
 

@@ -21,10 +21,11 @@ system/     NixOS, shared by both machines, one file per subject
   games.nix      gamemode, gamescope, sober (roblox)
 home/       home-manager, shared by both machines
   desktop/     niri, umbriel, noctalia, theme (livery, gtk, qt, fonts, cursor), essentials (media, archives, usb automount, default apps)
-  apps/        GUI apps: browsers, vesktop, openwhispr (dictation), ghostty, zed, wine sandbox, proton (pass and vpn, app and cli; drive, cli only), games (prism launcher, roblox studio), and the one-liners in misc.nix
-  cli/         shell (fish, starship), tools (git, ssh, terminal programs), dev (neovim, rust, AI agents), fastfetch, vms
-pkgs/       packages that aren't in nixpkgs or any flake, built here (exe-sandbox)
+  apps/        GUI apps: browsers, vesktop, ghostty, zed, wine sandbox, proton (pass and vpn, app and cli; drive, cli only), games (prism launcher, roblox studio), git and AI agent apps (gitcomet, herdr), disktree and other one-liners in misc.nix
+  cli/         shell (fish, starship), tools (git, ssh, terminal programs), ratspace, dev (neovim, rust, AI agents), fastfetch, vms
+pkgs/       packages that aren't in nixpkgs or any flake, built here (exe-sandbox, herdr-app), and the ratspace patch
 assets/     non-nix files (livery mark for fastfetch)
+docs/       guides, in Portuguese (ratspace)
 ```
 
 `system/` and `home/` are loaded whole by import-tree: any `.nix` dropped there is picked up
@@ -93,13 +94,6 @@ It's the launcher (`Mod+Space`), wallpaper and notifications. After pushing to P
 
 [Umbriel](https://github.com/noctalia-dev/umbriel) is a second session to pick on the login screen, with the niri config translated in
 `home/desktop/umbriel.nix`. Its shell is [Noctalia](https://github.com/noctalia-dev/noctalia) (`home/desktop/noctalia.nix`), since Pole only talks to niri.
-
-## Dictation
-
-[OpenWhispr](https://github.com/OpenWhispr/openwhispr) starts hidden with the session. `Mod+D` starts and stops dictation
-(the text is pasted where the cursor is), `Mod+Shift+D` cancels. The local models (Whisper Turbo, Ribbon 1 and Text Edit 2B)
-are downloaded by the flake; which one is used, the language and the microphone are picked inside the app.
-Update with `nix flake update openwhispr`.
 
 ## Theme
 

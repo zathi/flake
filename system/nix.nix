@@ -21,7 +21,7 @@
 
   nixpkgs = {
     config.allowUnfree = true;
-    overlays = [ self.overlays.default ]; # pacotes de pkgs/ (exe-sandbox) viram pkgs.<nome>
+    overlays = [ self.overlays.default ]; # pacotes de pkgs/ (exe-sandbox, herdr-app) viram pkgs.<nome>
   };
 
   environment.systemPackages = [ pkgs.git ]; # necessário para flakes
